@@ -885,6 +885,9 @@ def main() -> int:
         action="store_true",
         help="Print every node, edge, and search result instead of a runtime summary",
     )
+    from app.config import Config
+
+    Config.GRAPH_MEMORY = "zep_cloud"
     args = parser.parse_args()
 
     try:

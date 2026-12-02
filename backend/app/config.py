@@ -1,6 +1,7 @@
 """\n配置管理\n统一从项目根目录的 .env 文件加载配置\n"""
 
 import os
+import shutil
 from dotenv import load_dotenv
 
 # 加载项目根目录的 .env 文件
@@ -29,6 +30,12 @@ class Config:
     LLM_BASE_URL = os.environ.get('LLM_BASE_URL', 'https://api.openai.com/v1')
     LLM_MODEL_NAME = os.environ.get('LLM_MODEL_NAME', 'gpt-4o-mini')
     
+    LLM_PROVIDER = os.environ.get('LLM_PROVIDER', 'openai')
+    CLAUDE_CLI_PATH = os.environ.get('CLAUDE_CLI_PATH', 'claude')
+    CLAUDE_CLI_MODEL = os.environ.get('CLAUDE_CLI_MODEL', 'sonnet')
+    CLAUDE_CLI_TIMEOUT = float(os.environ.get('CLAUDE_CLI_TIMEOUT', '180'))
+    GRAPH_MEMORY = os.environ.get('GRAPH_MEMORY', 'local')
+
     # Zep配置
     ZEP_API_KEY = os.environ.get('ZEP_API_KEY')
     
@@ -64,11 +71,20 @@ class Config:
     def validate(cls) -> list[str]:
         """验证必要配置"""
         errors: list[str] = []
-        if not cls.LLM_API_KEY:
+        if cls.LLM_PROVIDER not in {'claude_cli', 'openai'}:
+            errors.append("LLM_PROVIDER must be claude_cli or openai")
+        if cls.LLM_PROVIDER == 'claude_cli':
+            if not shutil.which(cls.CLAUDE_CLI_PATH):
+                errors.append("Claude Code executable not found (CLAUDE_CLI_PATH)")
+            if not 0 < cls.CLAUDE_CLI_TIMEOUT <= 3600:
+                errors.append("CLAUDE_CLI_TIMEOUT must be between 0 and 3600 seconds")
+        if cls.LLM_PROVIDER == 'openai' and not cls.LLM_API_KEY:
             errors.append("LLM_API_KEY 未配置")
-        if not cls.ZEP_API_KEY:
+        if cls.GRAPH_MEMORY not in {'local', 'zep_cloud'}:
+            errors.append("GRAPH_MEMORY must be local or zep_cloud")
+        if cls.GRAPH_MEMORY == 'zep_cloud' and not cls.ZEP_API_KEY:
             errors.append("ZEP_API_KEY 未配置")
-        if os.environ.get("ZEP_API_URL"):
+        if cls.GRAPH_MEMORY == "zep_cloud" and os.environ.get("ZEP_API_URL"):
             errors.append("ZEP_API_URL 不受支持；MiroFish 仅连接 Zep Cloud")
         if cls.DEBUG:
             import warnings

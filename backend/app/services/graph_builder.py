@@ -66,7 +66,7 @@ class GraphBuilderService:
     
     def __init__(self, api_key: Optional[str] = None):
         self.api_key = api_key or Config.ZEP_API_KEY
-        if not self.api_key:
+        if Config.GRAPH_MEMORY == "zep_cloud" and not self.api_key:
             raise ValueError("ZEP_API_KEY 未配置")
         
         self.client = get_zep_client(self.api_key)
@@ -312,12 +312,15 @@ class GraphBuilderService:
     
     def set_ontology(self, graph_id: str, ontology: Dict[str, Any]):
         """设置图谱本体（公开方法）"""
+        if Config.GRAPH_MEMORY == "local":
+            self.client.graph.save_ontology(graph_id, ontology)
+            return
+
         import warnings
         from typing import Optional
         from pydantic import Field
         from zep_cloud.external_clients.ontology import EntityModel, EntityText, EdgeModel
-        
-        # 抑制 Pydantic v2 关于 Field(default=None) 的警告
+
         # 这是 Zep SDK 要求的用法，警告来自动态类创建，可以安全忽略
         warnings.filterwarnings('ignore', category=UserWarning, module='pydantic')
         
@@ -545,6 +548,8 @@ class GraphBuilderService:
         try:
             self.client.batch.process(batch_id=batch_id)
         except Exception as error:
+            if Config.GRAPH_MEMORY == "local":
+                raise
             # A process response can be lost after the server accepted it.
             # Reconcile with a safe GET instead of issuing a second POST.
             summary = call_zep_read_with_retry(

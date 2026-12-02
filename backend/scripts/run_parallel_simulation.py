@@ -91,6 +91,7 @@ sys.path.insert(0, _backend_dir)
 
 # 加载项目根目录的 .env 文件（包含 LLM_API_KEY 等配置）
 from dotenv import load_dotenv
+from app.config import Config
 _env_file = os.path.join(_project_root, '.env')
 if os.path.exists(_env_file):
     load_dotenv(_env_file)
@@ -101,6 +102,8 @@ else:
     if os.path.exists(_backend_env):
         load_dotenv(_backend_env)
         print(f"已加载环境配置: {_backend_env}")
+
+from app.utils.claude_oasis import ClaudeOasisModel, make_environment
 
 
 class MaxTokensWarningFilter(logging.Filter):
@@ -996,6 +999,11 @@ def create_model(config: Dict[str, Any], use_boost: bool = False):
         use_boost: 是否使用加速 LLM 配置（如果可用）
     """
     # 检查是否有加速配置
+    if Config.LLM_PROVIDER == "claude_cli":
+        return ClaudeOasisModel()
+    if Config.LLM_PROVIDER != "openai":
+        raise ValueError("LLM_PROVIDER must be claude_cli or openai.")
+
     boost_api_key = os.environ.get("LLM_BOOST_API_KEY", "")
     boost_base_url = os.environ.get("LLM_BOOST_BASE_URL", "")
     boost_model = os.environ.get("LLM_BOOST_MODEL_NAME", "")
@@ -1152,7 +1160,8 @@ async def run_twitter_simulation(
     if os.path.exists(db_path):
         os.remove(db_path)
     
-    result.env = oasis.make(
+    result.env = make_environment(
+        oasis.make,
         agent_graph=result.agent_graph,
         platform=oasis.DefaultPlatformType.TWITTER,
         database_path=db_path,
@@ -1343,7 +1352,8 @@ async def run_reddit_simulation(
     if os.path.exists(db_path):
         os.remove(db_path)
     
-    result.env = oasis.make(
+    result.env = make_environment(
+        oasis.make,
         agent_graph=result.agent_graph,
         platform=oasis.DefaultPlatformType.REDDIT,
         database_path=db_path,

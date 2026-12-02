@@ -38,6 +38,7 @@ sys.path.insert(0, _backend_dir)
 
 # 加载项目根目录的 .env 文件（包含 LLM_API_KEY 等配置）
 from dotenv import load_dotenv
+from app.config import Config
 _env_file = os.path.join(_project_root, '.env')
 if os.path.exists(_env_file):
     load_dotenv(_env_file)
@@ -45,6 +46,8 @@ else:
     _backend_env = os.path.join(_backend_dir, '.env')
     if os.path.exists(_backend_env):
         load_dotenv(_backend_env)
+
+from app.utils.claude_oasis import ClaudeOasisModel, make_environment
 
 
 import re
@@ -434,6 +437,11 @@ class TwitterSimulationRunner:
         - LLM_MODEL_NAME: 模型名称
         """
         # 优先从 .env 读取配置
+        if Config.LLM_PROVIDER == "claude_cli":
+            return ClaudeOasisModel()
+        if Config.LLM_PROVIDER != "openai":
+            raise ValueError("LLM_PROVIDER must be claude_cli or openai.")
+
         llm_api_key = os.environ.get("LLM_API_KEY", "")
         llm_base_url = os.environ.get("LLM_BASE_URL", "")
         llm_model = os.environ.get("LLM_MODEL_NAME", "")
@@ -589,7 +597,8 @@ class TwitterSimulationRunner:
         
         # 创建环境
         print("创建OASIS环境...")
-        self.env = oasis.make(
+        self.env = make_environment(
+            oasis.make,
             agent_graph=self.agent_graph,
             platform=oasis.DefaultPlatformType.TWITTER,
             database_path=db_path,

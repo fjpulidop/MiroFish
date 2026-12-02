@@ -103,29 +103,17 @@ MiroFish 致力于打造映射现实的群体智能镜像，通过捕捉个体�
 | **Python** | ≥3.11, ≤3.12 | 后端运行环境 | `python --version` |
 | **uv** | 最新版 | Python 包管理器 | `uv --version` |
 
-#### 1. 配置环境变量
+#### 1. 在 macOS 上配置本地图谱和 Claude Code
+
+在 macOS 终端中登录 Claude Code 订阅账户，并从项目根目录执行：
 
 ```bash
-# 复制示例配置文件
-cp .env.example .env
-
-# 编辑 .env 文件，填入必要的 API 密钥
+claude auth status
+test -f .env || cp .env.example .env
 ```
 
-**必需的环境变量：**
-
-```env
-# LLM API配置（支持 OpenAI SDK 格式的任意 LLM API）
-# 推荐使用阿里百炼平台qwen-plus模型：https://bailian.console.aliyun.com/
-# 注意消耗较大，可先进行小于40轮的模拟尝试
-LLM_API_KEY=your_api_key
-LLM_BASE_URL=https://dashscope.aliyuncs.com/compatible-mode/v1
-LLM_MODEL_NAME=qwen-plus
-
-# Zep Cloud 配置
-# 每月免费额度即可支撑简单使用：https://app.getzep.com/
-ZEP_API_KEY=your_zep_api_key
-```
+如已有 `.env`，请设置 `LLM_PROVIDER=claude_cli`、`GRAPH_MEMORY=local`
+和 `FLASK_HOST=127.0.0.1`。详见[英文文档中的本地存储、数据传输和模拟测试说明](README.md#1-configure-macos-with-local-graph-memory-and-claude-code)。
 
 #### 2. 安装依赖
 

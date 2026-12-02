@@ -474,6 +474,12 @@ class SimulationRunner:
             state.twitter_running = True
             state.reddit_running = True
         
+        # The unified runner emits the JSONL activity stream consumed by
+        # graph memory, including when only one social platform is enabled.
+        unified = Config.GRAPH_MEMORY == "local"
+        if unified:
+            script_name = "run_parallel_simulation.py"
+
         script_path = os.path.join(cls.SCRIPTS_DIR, script_name)
         
         if not os.path.exists(script_path):
@@ -520,6 +526,9 @@ class SimulationRunner:
                 "--config", config_path,  # 使用完整配置文件路径
             ]
             
+            if unified and platform in {"twitter", "reddit"}:
+                cmd.append(f"--{platform}-only")
+
             # 如果指定了最大轮数，添加到命令行参数
             if max_rounds is not None and max_rounds > 0:
                 cmd.extend(["--max-rounds", str(max_rounds)])
