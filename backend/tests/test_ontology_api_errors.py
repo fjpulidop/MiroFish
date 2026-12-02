@@ -68,3 +68,35 @@ def test_ontology_api_does_not_expose_provider_error_body(tmp_path, monkeypatch)
     assert "request-safe-id" in response.json["error"]
     assert "SECRET-PROVIDER-BODY" not in response.get_data(as_text=True)
     assert "traceback" not in response.json
+
+
+def test_ontology_uses_pasted_seed_with_or_without_files(tmp_path, monkeypatch):
+    documents = []
+
+    class RecordingGenerator:
+        def generate(self, *, document_texts, **kwargs):
+            documents[:] = document_texts
+            return {"entity_types": [], "edge_types": []}
+
+    monkeypatch.setattr(ProjectManager, "PROJECTS_DIR", str(tmp_path))
+    monkeypatch.setattr(graph_api, "OntologyGenerator", RecordingGenerator)
+    client = create_app().test_client()
+    url = "/api/graph/ontology/generate"
+    form = {"simulation_requirement": "Simulate the discussion."}
+
+    assert client.post(url, data={**form, "reality_seed_text": " \n "}).status_code == 400
+    for extra, expected in [
+        ({}, ["Ada proposes a seed swap."]),
+        (
+            {"files": (io.BytesIO(b"Ben volunteers."), "source.txt")},
+            ["Ben volunteers.", "Ada proposes a seed swap."],
+        ),
+    ]:
+        response = client.post(url, data={
+            **form, **extra, "reality_seed_text": " Ada proposes a seed swap. ",
+        }, content_type="multipart/form-data")
+        assert response.status_code == 200
+        assert documents == expected
+        project_id = response.json["data"]["project_id"]
+        saved_source = ProjectManager.get_extracted_text(project_id)
+        assert all(text in saved_source for text in expected)

@@ -271,6 +271,7 @@ def generate_ontology():
     
     参数：
         files: 上传的文件（PDF/MD/TXT），可多个
+        reality_seed_text: 来源文本，可单独使用或与文件一并提交
         simulation_requirement: 模拟需求描述（必填）
         project_name: 项目名称（可选）
         additional_context: 额外说明（可选）
@@ -310,12 +311,15 @@ def generate_ontology():
         
         # 获取上传的文件
         uploaded_files = request.files.getlist('files')
-        if not uploaded_files or all(not f.filename for f in uploaded_files):
+        reality_seed_text = TextProcessor.preprocess_text(
+            request.form.get('reality_seed_text', '')
+        )
+        if not reality_seed_text and not any(file.filename for file in uploaded_files):
             return jsonify({
                 "success": False,
-                "error": t('api.requireFileUpload')
+                "error": t('api.requireRealitySeed')
             }), 400
-        
+
         # 创建项目
         project = ProjectManager.create_project(name=project_name)
         project.simulation_requirement = simulation_requirement
@@ -344,6 +348,10 @@ def generate_ontology():
                 document_texts.append(text)
                 all_text += f"\n\n=== {file_info['original_filename']} ===\n{text}"
         
+        if reality_seed_text:
+            document_texts.append(reality_seed_text)
+            all_text += f"\n\n=== {t('api.pastedRealitySeed')} ===\n{reality_seed_text}"
+
         if not document_texts:
             ProjectManager.delete_project(project.project_id)
             return jsonify({
