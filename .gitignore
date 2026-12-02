@@ -2,13 +2,37 @@
 .DS_Store
 Thumbs.db
 
-# 环境变量（保护敏感信息）
+# Local configuration and credentials
 .env
-.env.local
-.env.*.local
-.env.development
-.env.test
-.env.production
+.env.*
+!.env.example
+.envrc
+.envrc.*
+.direnv/
+*.local.json
+*.local.toml
+*.local.yaml
+*.local.yml
+*.local.ini
+*.local.conf
+*.local.cfg
+*.local.js
+*.local.cjs
+*.local.mjs
+*.local.ts
+.mcp.json
+.mcp.*.json
+.claude.json
+.claude.json.*
+.claude/
+.netrc
+.npmrc
+.pypirc
+.git-credentials
+credentials.json
+secrets.json
+*.pem
+*.key
 
 # Python
 __pycache__/
@@ -43,7 +67,6 @@ htmlcov/
 
 # Cursor
 .cursor/
-.claude/
 
 # 文档与测试程序
 mydoc/
