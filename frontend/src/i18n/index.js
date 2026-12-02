@@ -14,12 +14,18 @@ for (const path in localeFiles) {
   }
 }
 
-const savedLocale = localStorage.getItem('locale') || 'zh'
+const savedLocale = localStorage.getItem('locale')
+const browserLocale = navigator.language.split('-')[0]
+const activeLocale = Object.hasOwn(messages, savedLocale)
+  ? savedLocale
+  : Object.hasOwn(messages, browserLocale) ? browserLocale : 'en'
+
+document.documentElement.lang = activeLocale
 
 const i18n = createI18n({
   legacy: false,
-  locale: savedLocale,
-  fallbackLocale: 'zh',
+  locale: activeLocale,
+  fallbackLocale: 'en',
   messages
 })
 

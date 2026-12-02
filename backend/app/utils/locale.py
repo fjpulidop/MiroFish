@@ -4,6 +4,7 @@ import threading
 from flask import request, has_request_context
 
 _thread_local = threading.local()
+_DEFAULT_LOCALE = 'en'
 
 _locales_dir = os.path.join(os.path.dirname(__file__), '..', '..', '..', 'locales')
 
@@ -27,14 +28,18 @@ def set_locale(locale: str):
 
 def get_locale() -> str:
     if has_request_context():
-        raw = request.headers.get('Accept-Language', 'zh')
-        return raw if raw in _translations else 'zh'
-    return getattr(_thread_local, 'locale', 'zh')
+        for language, quality in request.accept_languages:
+            locale = language.lower().split('-')[0]
+            if quality > 0 and locale in _translations:
+                return locale
+        return _DEFAULT_LOCALE
+    locale = getattr(_thread_local, 'locale', _DEFAULT_LOCALE)
+    return locale if locale in _translations else _DEFAULT_LOCALE
 
 
 def t(key: str, **kwargs) -> str:
     locale = get_locale()
-    messages = _translations.get(locale, _translations.get('zh', {}))
+    messages = _translations.get(locale, _translations.get(_DEFAULT_LOCALE, {}))
 
     value = messages
     for part in key.split('.'):
@@ -45,7 +50,7 @@ def t(key: str, **kwargs) -> str:
             break
 
     if value is None:
-        value = _translations.get('zh', {})
+        value = _translations.get(_DEFAULT_LOCALE, {})
         for part in key.split('.'):
             if isinstance(value, dict):
                 value = value.get(part)
@@ -65,5 +70,5 @@ def t(key: str, **kwargs) -> str:
 
 def get_language_instruction() -> str:
     locale = get_locale()
-    lang_config = _languages.get(locale, _languages.get('zh', {}))
-    return lang_config.get('llmInstruction', '请使用中文回答。')
+    lang_config = _languages.get(locale, _languages.get(_DEFAULT_LOCALE, {}))
+    return lang_config.get('llmInstruction', 'Please respond in English.')

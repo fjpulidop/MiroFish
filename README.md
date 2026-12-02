@@ -20,7 +20,6 @@
 [![X](https://img.shields.io/badge/X-Follow-000000?style=flat-square&logo=x&logoColor=white)](https://x.com/mirofish_ai)
 [![Instagram](https://img.shields.io/badge/Instagram-Follow-E4405F?style=flat-square&logo=instagram&logoColor=white)](https://www.instagram.com/mirofish_ai/)
 
-[English](./README.md) | [中文文档](./README-ZH.md)
 
 </div>
 
@@ -197,6 +196,13 @@ generates a Markdown report. It prints the IDs and report path. For a simulation
 started in the browser, finish the live environment before requesting the report.
 Direct interviews require a live OASIS environment. After it closes, report
 chat can still query the persisted graph and simulation activity.
+
+#### Interface language
+
+Choose **English** or **Español** in the language menu. MiroFish remembers the
+choice in your browser and uses it when asking the model to write profiles
+and reports. When a saved or browser language is unavailable, the interface
+uses English.
 
 **Start Individually:**
 

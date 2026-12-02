@@ -412,6 +412,7 @@
 </template>
 
 <script setup>
+import i18n from '../i18n'
 import { ref, computed, onMounted, onUnmounted, watch, nextTick } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { generateOntology, getProject, buildGraph, getTaskStatus, getGraphData } from '../api/graph'
@@ -503,7 +504,7 @@ const formatDate = (dateStr) => {
   if (!dateStr) return '-'
   try {
     const date = new Date(dateStr)
-    return date.toLocaleString('zh-CN', {
+    return date.toLocaleString(i18n.global.locale.value, {
       year: 'numeric',
       month: 'short',
       day: 'numeric',
