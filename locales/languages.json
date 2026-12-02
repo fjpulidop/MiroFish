@@ -1,15 +1,11 @@
 {
-  "zh": {
-    "label": "中文",
-    "llmInstruction": "请使用中文回答。"
-  },
   "en": {
     "label": "English",
     "llmInstruction": "Please respond in English."
   },
   "es": {
     "label": "Español",
-    "llmInstruction": "Por favor, responde en español."
+    "llmInstruction": "Responde en castellano (español de España)."
   },
   "fr": {
     "label": "Français",

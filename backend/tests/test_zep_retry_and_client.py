@@ -7,6 +7,13 @@ from zep_cloud.core.api_error import ApiError as ZepApiError
 from app.utils import zep
 
 
+@pytest.fixture(autouse=True)
+def zep_cloud_mode(monkeypatch):
+    from app.config import Config
+
+    monkeypatch.setattr(Config, "GRAPH_MEMORY", "zep_cloud")
+
+
 def test_permanent_zep_errors_fail_without_retry():
     calls = []
 

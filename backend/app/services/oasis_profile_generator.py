@@ -16,6 +16,7 @@ from dataclasses import dataclass, field
 from datetime import datetime
 
 from openai import OpenAI
+from ..utils.claude_cli import ClaudeCLIError, chat_client
 from ..config import Config
 from ..utils.logger import get_logger
 from ..utils.locale import get_language_instruction, get_locale, set_locale, t
@@ -252,20 +253,14 @@ class OasisProfileGenerator:
         self.base_url = base_url or Config.LLM_BASE_URL
         self.model_name = model_name or Config.LLM_MODEL_NAME
         
-        if not self.api_key:
-            raise ValueError("LLM_API_KEY 未配置")
-        
-        self.client = OpenAI(
-            api_key=self.api_key,
-            base_url=self.base_url
-        )
+        self.client = chat_client(OpenAI, api_key=self.api_key, base_url=self.base_url)
         
         # Zep客户端用于检索丰富上下文
         self.zep_api_key = zep_api_key or Config.ZEP_API_KEY
         self.zep_client = None
         self.graph_id = graph_id
         
-        if self.zep_api_key:
+        if Config.GRAPH_MEMORY == "local" or self.zep_api_key:
             try:
                 self.zep_client = get_zep_client(self.zep_api_key)
             except Exception as e:
@@ -613,12 +608,16 @@ class OasisProfileGenerator:
                     
                     last_error = je
                     
+            except ClaudeCLIError:
+                raise
             except Exception as e:
                 logger.warning(f"LLM调用失败 (attempt {attempt+1}): {str(e)[:80]}")
                 last_error = e
                 import time
                 time.sleep(1 * (attempt + 1))  # 指数退避
         
+        if Config.LLM_PROVIDER == "claude_cli":
+            raise ClaudeCLIError("Claude Code returned invalid profile JSON.") from last_error
         logger.warning(f"LLM生成人设失败（{max_attempts}次尝试）: {last_error}, 使用规则生成")
         return self._generate_profile_rule_based(
             entity_name, entity_type, entity_summary, entity_attributes
@@ -755,7 +754,7 @@ class OasisProfileGenerator:
 3. age: 年龄数字（必须是整数）
 4. gender: 性别，必须是英文: "male" 或 "female"
 5. mbti: MBTI类型（如INTJ、ENFP等）
-6. country: 国家（使用中文，如"中国"）
+6. country: country of residence, in the requested language
 7. profession: 职业
 8. interested_topics: 感兴趣话题数组
 
@@ -804,7 +803,7 @@ class OasisProfileGenerator:
 3. age: 固定填30（机构账号的虚拟年龄）
 4. gender: 固定填"other"（机构账号使用other表示非个人）
 5. mbti: MBTI类型，用于描述账号风格，如ISTJ代表严谨保守
-6. country: 国家（使用中文，如"中国"）
+6. country: country of residence, in the requested language
 7. profession: 机构职能描述
 8. interested_topics: 关注领域数组
 
@@ -980,6 +979,8 @@ class OasisProfileGenerator:
                 
                 return idx, profile, None
                 
+            except ClaudeCLIError:
+                raise
             except Exception as e:
                 logger.error(f"生成实体 {entity.name} 的人设失败: {str(e)}")
                 # 创建一个基础profile
@@ -1035,6 +1036,8 @@ class OasisProfileGenerator:
                     else:
                         logger.info(f"[{current}/{total}] 成功生成人设: {entity.name} ({entity_type})")
                         
+                except ClaudeCLIError:
+                    raise
                 except Exception as e:
                     logger.error(f"处理实体 {entity.name} 时发生异常: {str(e)}")
                     with lock:

@@ -1,3 +1,5 @@
+import pytest
+
 from app.services.ontology_generator import OntologyGenerator
 from app.services.graph_builder import GraphBuilderService
 from app.utils.ontology import (
@@ -10,6 +12,13 @@ from zep_cloud.external_clients.ontology import (
     edge_model_to_api_schema,
     entity_model_to_api_schema,
 )
+
+
+@pytest.fixture(autouse=True)
+def zep_cloud_mode(monkeypatch):
+    from app.config import Config
+
+    monkeypatch.setattr(Config, "GRAPH_MEMORY", "zep_cloud")
 
 
 def test_normalize_string_attribute():

@@ -257,7 +257,7 @@ class ZepGraphMemoryUpdater:
         self.simulation_id = simulation_id or "unknown"
         self.api_key = api_key or Config.ZEP_API_KEY
         
-        if not self.api_key:
+        if Config.GRAPH_MEMORY == "zep_cloud" and not self.api_key:
             raise ValueError("ZEP_API_KEY未配置")
         
         self.client = get_zep_client(self.api_key)
@@ -407,7 +407,7 @@ class ZepGraphMemoryUpdater:
         
         self.add_activity(activity)
     
-    def _worker_loop(self, locale: str = 'zh'):
+    def _worker_loop(self, locale: str = 'en'):
         """后台工作循环 - 按平台批量发送活动到Zep"""
         set_locale(locale)
         while self._running or not self._activity_queue.empty():

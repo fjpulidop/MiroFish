@@ -193,20 +193,23 @@ const initProject = async () => {
 
 const handleNewProject = async () => {
   const pending = getPendingUpload()
-  if (!pending.isPending || pending.files.length === 0) {
-    error.value = 'No pending files found.'
-    addLog('Error: No pending files found for new project.')
+  if (!pending.isPending || (pending.files.length === 0 && !pending.realitySeedText)) {
+    error.value = 'No pending source material found.'
+    addLog('Error: No pending source material found for new project.')
     return
   }
   
   try {
     loading.value = true
     currentPhase.value = 0
-    ontologyProgress.value = { message: 'Uploading and analyzing docs...' }
-    addLog('Starting ontology generation: Uploading files...')
+    ontologyProgress.value = { message: t('step1.analyzingDocs') }
+    addLog('Starting ontology generation: Analyzing source material...')
     
     const formData = new FormData()
     pending.files.forEach(f => formData.append('files', f))
+    if (pending.realitySeedText) {
+      formData.append('reality_seed_text', pending.realitySeedText)
+    }
     formData.append('simulation_requirement', pending.simulationRequirement)
     
     const res = await generateOntology(formData)

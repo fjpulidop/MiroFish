@@ -65,6 +65,13 @@ def _cached_zep_client(api_key: str, timeout: float) -> Zep:
 def get_zep_client(api_key: str | None = None, timeout: float | None = None) -> Zep:
     """Return a process-shared, explicitly configured Zep Cloud client."""
 
+    if Config.GRAPH_MEMORY == "local":
+        from .local_graph import LocalGraphClient
+
+        return LocalGraphClient()
+    if Config.GRAPH_MEMORY != "zep_cloud":
+        raise ValueError("GRAPH_MEMORY must be local or zep_cloud")
+
     # zep-cloud gives ZEP_API_URL precedence even when base_url is explicit.
     # Reject it so this Cloud-only integration cannot silently target a
     # self-hosted or compatibility endpoint.

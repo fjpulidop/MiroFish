@@ -20,7 +20,6 @@
 [![X](https://img.shields.io/badge/X-Follow-000000?style=flat-square&logo=x&logoColor=white)](https://x.com/mirofish_ai)
 [![Instagram](https://img.shields.io/badge/Instagram-Follow-E4405F?style=flat-square&logo=instagram&logoColor=white)](https://www.instagram.com/mirofish_ai/)
 
-[English](./README.md) | [中文文档](./README-ZH.md)
 
 </div>
 
@@ -103,29 +102,55 @@ Click the image to watch MiroFish's deep prediction of the lost ending based on 
 | **Python** | ≥3.11, ≤3.12 | Backend runtime | `python --version` |
 | **uv** | Latest | Python package manager | `uv --version` |
 
-#### 1. Configure Environment Variables
+#### 1. Configure macOS with local graph memory and Claude Code
+
+Install the official Claude Code CLI, sign in with your Claude subscription,
+and run these commands from the checkout in a regular macOS terminal. The
+backend needs access to the signed-in macOS user session. Set
+`CLAUDE_CLI_PATH` to an absolute path in `.env` if `claude` is missing from
+the backend's PATH.
 
 ```bash
-# Copy the example configuration file
-cp .env.example .env
-
-# Edit the .env file and fill in the required API keys
+claude --version
+claude auth status
+test -f .env || cp .env.example .env
 ```
 
-**Required Environment Variables:**
+For an existing `.env`, set `LLM_PROVIDER=claude_cli`,
+`GRAPH_MEMORY=local` and `FLASK_HOST=127.0.0.1`. The app uses the Claude
+subscription session for ontology, graph extraction, profiles, simulation
+configuration, OASIS actions and interviews, and reports. The OpenAI-compatible
+provider and Zep Cloud graph memory are explicit alternatives. Existing Zep
+graph IDs require cloud mode, or you can rebuild the graph locally from its
+source document.
 
-```env
-# LLM API Configuration (supports any LLM API with OpenAI SDK format)
-# Recommended: Alibaba Qwen-plus model via Bailian Platform: https://bailian.console.aliyun.com/
-# High consumption, try simulations with fewer than 40 rounds first
-LLM_API_KEY=your_api_key
-LLM_BASE_URL=https://dashscope.aliyuncs.com/compatible-mode/v1
-LLM_MODEL_NAME=qwen-plus
+The CLI receives the prompt transcript on stdin. Built-in tools, project and
+user customizations, Chrome integration and MCP servers are disabled for the
+request. CAMEL gets validated JSON describing OASIS actions and executes them
+inside the simulated platform. Each request counts against the Claude
+subscription. Requests for a checkout are serialized across backend and
+simulation processes. `CLAUDE_CLI_TIMEOUT` bounds queueing and execution.
+Claude Code controls sampling and output token limits in this mode.
+OASIS may download its Twitter recommendation model from Hugging Face on
+first use. The recommendation model processes simulated posts locally.
 
-# Zep Cloud Configuration
-# Free monthly quota is sufficient for simple usage: https://app.getzep.com/
-ZEP_API_KEY=your_zep_api_key
-```
+SQLite stores ontology definitions, document chunks, extracted entities and
+relations, activity episodes and ingestion state in
+`backend/uploads/local-memory.sqlite3`. MiroFish also saves original uploads,
+extracted text, project metadata, simulation profiles/configuration, OASIS
+SQLite databases and activity logs, and reports under `backend/uploads/`.
+Claude CLI sessions are run without conversation persistence. Anthropic
+receives the document excerpts, simulation goals, graph facts, persona and
+configuration context, simulated posts, action definitions/results, interview
+text and report context needed by each request.
+
+The local report search ranks results by shared case-folded words, with adjacent
+character pairs for unsegmented CJK text. Exact vocabulary and entity names help.
+Paraphrases, inflected words and synonyms can miss relevant facts, and generic
+words may bring up unrelated facts. Source relations are extracted by the model.
+Simulation episodes remain searchable and can link to matching graph actors.
+There are no generated community summaries or inferred temporal updates to the
+source relations.
 
 #### 2. Install Dependencies
 
@@ -154,6 +179,30 @@ npm run dev
 **Service URLs:**
 - Frontend: `http://localhost:3000`
 - Backend API: `http://localhost:5001`
+
+#### Repeat the one-round synthetic simulation
+
+From the repository root, after installing the backend dependencies:
+
+```bash
+cd backend
+uv run --frozen python scripts/smoke_local_claude.py
+```
+
+The script creates a fresh project from a short fictional document, prepares
+profiles and configuration with Claude, schedules one active Reddit agent in
+round one, waits for local memory ingestion, checks retrieval of the actions and
+generates a Markdown report. It prints the IDs and report path. For a simulation
+started in the browser, finish the live environment before requesting the report.
+Direct interviews require a live OASIS environment. After it closes, report
+chat can still query the persisted graph and simulation activity.
+
+#### Interface language
+
+Choose **English** or **Español** in the language menu. MiroFish remembers the
+choice in your browser and uses it when asking the model to write profiles
+and reports. When a saved or browser language is unavailable, the interface
+uses English.
 
 **Start Individually:**
 

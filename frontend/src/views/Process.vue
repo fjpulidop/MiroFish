@@ -317,7 +317,7 @@
               <div class="detail-section">
                 <div class="detail-label">接口说明</div>
                 <div class="detail-content">
-                  基于生成的本体，将文档分块后调用 Zep API 构建知识图谱，提取实体和关系
+                  基于生成的本体，将文档分块后构建知识图谱，提取实体和关系
                 </div>
               </div>
               
@@ -412,6 +412,7 @@
 </template>
 
 <script setup>
+import i18n from '../i18n'
 import { ref, computed, onMounted, onUnmounted, watch, nextTick } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { generateOntology, getProject, buildGraph, getTaskStatus, getGraphData } from '../api/graph'
@@ -503,7 +504,7 @@ const formatDate = (dateStr) => {
   if (!dateStr) return '-'
   try {
     const date = new Date(dateStr)
-    return date.toLocaleString('zh-CN', {
+    return date.toLocaleString(i18n.global.locale.value, {
       year: 'numeric',
       month: 'short',
       day: 'numeric',
@@ -568,8 +569,8 @@ const initProject = async () => {
 const handleNewProject = async () => {
   const pending = getPendingUpload()
   
-  if (!pending.isPending || pending.files.length === 0) {
-    error.value = '没有待上传的文件，请返回首页重新操作'
+  if (!pending.isPending || (pending.files.length === 0 && !pending.realitySeedText)) {
+    error.value = '缺少现实种子，请返回首页重新操作'
     loading.value = false
     return
   }
@@ -577,13 +578,16 @@ const handleNewProject = async () => {
   try {
     loading.value = true
     currentPhase.value = 0 // 本体生成阶段
-    ontologyProgress.value = { message: '正在上传文件并分析文档...' }
+    ontologyProgress.value = { message: '正在分析现实种子...' }
     
     // 构建 FormData
     const formDataObj = new FormData()
     pending.files.forEach(file => {
       formDataObj.append('files', file)
     })
+    if (pending.realitySeedText) {
+      formDataObj.append('reality_seed_text', pending.realitySeedText)
+    }
     formDataObj.append('simulation_requirement', pending.simulationRequirement)
     
     // 调用本体生成 API

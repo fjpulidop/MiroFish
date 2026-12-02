@@ -165,6 +165,17 @@
                   </div>
                 </div>
               </div>
+              <div class="seed-text">
+                <label for="reality-seed-text">{{ $t('home.pasteRealitySeed') }}</label>
+                <textarea
+                  id="reality-seed-text"
+                  v-model="formData.realitySeedText"
+                  class="code-input"
+                  :placeholder="$t('home.realitySeedTextPlaceholder')"
+                  rows="4"
+                  :disabled="loading"
+                ></textarea>
+              </div>
             </div>
 
             <!-- 分割线 -->
@@ -221,7 +232,8 @@ const router = useRouter()
 
 // 表单数据
 const formData = ref({
-  simulationRequirement: ''
+  simulationRequirement: '',
+  realitySeedText: ''
 })
 
 // 文件列表
@@ -237,7 +249,8 @@ const fileInput = ref(null)
 
 // 计算属性:是否可以提交
 const canSubmit = computed(() => {
-  return formData.value.simulationRequirement.trim() !== '' && files.value.length > 0
+  return formData.value.simulationRequirement.trim() !== '' &&
+    (files.value.length > 0 || formData.value.realitySeedText.trim() !== '')
 })
 
 // 触发文件选择
@@ -300,7 +313,7 @@ const startSimulation = () => {
   
   // 存储待上传的数据
   import('../store/pendingUpload.js').then(({ setPendingUpload }) => {
-    setPendingUpload(files.value, formData.value.simulationRequirement)
+    setPendingUpload(files.value, formData.value.simulationRequirement, formData.value.realitySeedText.trim())
     
     // 立即跳转到Process页面（使用特殊标识表示新建项目）
     router.push({
@@ -812,6 +825,27 @@ const startSimulation = () => {
   resize: vertical;
   outline: none;
   min-height: 150px;
+}
+
+.seed-text {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.seed-text label {
+  font-size: 13px;
+}
+
+.seed-text .code-input {
+  border: 1px solid #DDD;
+  background: #FAFAFA;
+  min-height: 100px;
+}
+
+.seed-text .code-input:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
 }
 
 .model-badge {
