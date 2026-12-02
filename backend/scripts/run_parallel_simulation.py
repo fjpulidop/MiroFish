@@ -1197,23 +1197,18 @@ async def run_twitter_simulation(
                     action_type=ActionType.CREATE_POST,
                     action_args={"content": content}
                 )
-                
-                if action_logger:
-                    action_logger.log_action(
-                        round_num=0,
-                        agent_id=agent_id,
-                        agent_name=agent_names.get(agent_id, f"Agent_{agent_id}"),
-                        action_type="CREATE_POST",
-                        action_args={"content": content}
-                    )
-                    total_actions += 1
-                    initial_action_count += 1
             except Exception:
                 pass
-        
+
         if initial_actions:
             await result.env.step(initial_actions)
-            log_info(f"已发布 {len(initial_actions)} 条初始帖子")
+            seed_actions, last_rowid = fetch_new_actions_from_db(db_path, last_rowid, agent_names)
+            initial_action_count = len(seed_actions)
+            total_actions += initial_action_count
+            if action_logger:
+                for action in seed_actions:
+                    action_logger.log_action(round_num=0, **action)
+            log_info(f"已发布 {initial_action_count} 条初始帖子")
     
     # 记录 round 0 结束
     if action_logger:
@@ -1397,23 +1392,18 @@ async def run_reddit_simulation(
                         action_type=ActionType.CREATE_POST,
                         action_args={"content": content}
                     )
-                
-                if action_logger:
-                    action_logger.log_action(
-                        round_num=0,
-                        agent_id=agent_id,
-                        agent_name=agent_names.get(agent_id, f"Agent_{agent_id}"),
-                        action_type="CREATE_POST",
-                        action_args={"content": content}
-                    )
-                    total_actions += 1
-                    initial_action_count += 1
             except Exception:
                 pass
-        
+
         if initial_actions:
             await result.env.step(initial_actions)
-            log_info(f"已发布 {len(initial_actions)} 条初始帖子")
+            seed_actions, last_rowid = fetch_new_actions_from_db(db_path, last_rowid, agent_names)
+            initial_action_count = len(seed_actions)
+            total_actions += initial_action_count
+            if action_logger:
+                for action in seed_actions:
+                    action_logger.log_action(round_num=0, **action)
+            log_info(f"已发布 {initial_action_count} 条初始帖子")
     
     # 记录 round 0 结束
     if action_logger:

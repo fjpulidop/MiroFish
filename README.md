@@ -132,6 +132,8 @@ inside the simulated platform. Each request counts against the Claude
 subscription. Requests for a checkout are serialized across backend and
 simulation processes. `CLAUDE_CLI_TIMEOUT` bounds queueing and execution.
 Claude Code controls sampling and output token limits in this mode.
+OASIS may download its Twitter recommendation model from Hugging Face on
+first use. The recommendation model processes simulated posts locally.
 
 SQLite stores ontology definitions, document chunks, extracted entities and
 relations, activity episodes and ingestion state in
@@ -193,6 +195,8 @@ profiles and configuration with Claude, schedules one active Reddit agent in
 round one, waits for local memory ingestion, checks retrieval of the actions and
 generates a Markdown report. It prints the IDs and report path. For a simulation
 started in the browser, finish the live environment before requesting the report.
+Direct interviews require a live OASIS environment. After it closes, report
+chat can still query the persisted graph and simulation activity.
 
 **Start Individually:**
 

@@ -99,8 +99,8 @@ def main():
     from app.services.zep_tools import ZepToolsService
 
     activity = ZepToolsService().search_graph(graph_id, "round reddit", scope="edges")
-    if not any("reddit round" in fact for fact in activity.facts):
-        raise RuntimeError("The report search could not retrieve a simulation episode.")
+    if not any("[reddit round 1]" in fact for fact in activity.facts):
+        raise RuntimeError("The report search could not retrieve a first-round simulation action.")
     print(f"Reddit actions: {run['reddit_actions_count']}; activity is searchable", flush=True)
     report = post("/api/report/generate", simulation_id=sim_id)
     task(report["task_id"], "report")
